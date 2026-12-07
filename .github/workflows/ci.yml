@@ -15,6 +15,9 @@ concurrency:
 jobs:
   build-test:
     name: Build and test (macOS)
+    # Fork-only: the macOS job runs in the upstream repository, where macOS runners are available. In a fork it is
+    # skipped, because queued macOS jobs there wait for hours. Drop this line when sending the Linux job upstream.
+    if: github.repository == 'HormesisLabs/workspace'
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
