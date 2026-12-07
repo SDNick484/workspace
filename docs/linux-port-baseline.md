@@ -153,7 +153,7 @@ regression test yet.
 | `cp -c` | Confirmed in `work-volume/copy.ts`, `lanes/host.ts:192`, and also `clone-file.ts:12`. The agent-facing lane text in `lanes/events.ts` and the `approval-triage.ts` rule `/^cp -c .+ .+$/` name `cp -c` too. |
 | `host-governor.ts` memory | Confirmed. Off darwin: `os.freemem()`, and swap and pressure readers return `''`. |
 | `terms-accept-host.ts` `executableOf` | Confirmed. Returns `null` unless darwin. See cause 6. |
-| `main/index.ts` `titleBarStyle` | Confirmed at line 190, unconditional. Effect not observable headless. |
+| `main/index.ts` `titleBarStyle` | Was unconditional (line 190). Now `windowChromeOptions(process.platform)` in `services/window-chrome.ts`: native frame on Linux, unchanged on macOS and Windows. Effect not observable headless. |
 | `editors.ts` | Partly done already. `launchFallback` uses `xdg-open` off macOS and Windows. Only `winCandidates` and `macCandidates` exist; Linux relies on `pathBins`. |
 | `lsof` call sites | About 30 non-test files mention it. Not audited for missing-binary handling. |
 | `.github/workflows/ci.yml` | Confirmed. One job, `macos-latest`, Node 22. |
