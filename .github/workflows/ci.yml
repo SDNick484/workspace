@@ -54,7 +54,7 @@ jobs:
   build-linux:
     name: Build and smoke test (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,8 +91,16 @@ jobs:
       - name: Download Electron
         run: node node_modules/electron/install.js
 
+      # No Playwright Chromium here, on purpose. The width/layout tests that measure real text skip without one, and
+      # with one they fail on Linux: they assert pixel positions measured with macOS fonts (17 files on the first run).
+      # They stay a macOS check until they are made independent of the platform's fonts.
+
       - name: Type check
         run: npm run typecheck
+
+      # Runs before rebuild:native, which builds better-sqlite3 for Electron and would stop the unit tests loading it under Node.
+      - name: Unit tests
+        run: npm test -- --maxWorkers=2
 
       - name: Build native modules for Electron
         run: npm run rebuild:native
@@ -100,8 +108,8 @@ jobs:
       - name: Build app and test MCP server
         run: npx electron-vite build && npm run test:mcp
 
-      # Exits non-zero unless a window opened and the shell pane echoed the typed command. Not `npm test`:
-      # the unit suite still has known Linux failures (docs/linux-port-baseline.md).
+      # Exits non-zero unless a window opened and the shell pane echoed the typed command. This is a launch check,
+      # separate from the unit tests above.
       - name: Headless smoke test
         run: scripts/linux-smoke.sh headless
 
